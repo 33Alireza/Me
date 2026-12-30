@@ -1,8 +1,9 @@
 import fs from "fs";
 import path from "path";
+import Image from "next/image";
 import Button from "@/components/ui/Button";
 import { profile } from "@/data/profile";
-import Terminal from "@/components/terminal/Terminal";
+import { getAssetPath } from "@/lib/asset";
 import Reveal from "@/components/ui/Reveal";
 
 export default function Hero() {
@@ -55,8 +56,20 @@ export default function Hero() {
               )}
             </div>
           </div>
-          <div className="parallax-wrap">
-            <Terminal />
+          <div className="flex justify-center items-center w-full">
+            <div
+              className="w-full max-w-2xl lg:max-w-4xl h-auto relative rounded-3xl overflow-hidden"
+              style={{ boxShadow: "0 30px 80px var(--neon-glow)" }}
+            >
+              <Image
+                src={getAssetPath("/profile.jpg")}
+                alt="Alireza Yousefzadeh"
+                width={1600}
+                height={2000}
+                priority
+                className="object-contain w-full h-auto rounded-3xl"
+              />
+            </div>
           </div>
         </div>
       </Reveal>

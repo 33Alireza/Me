@@ -231,7 +231,6 @@ export function usePortfolioEffects() {
         });
       }
 
-      apply3DTilt(".parallax-wrap", ".terminal", 10);
       apply3DTilt(".projects-grid", ".proj-card", 6);
       apply3DTilt(".social-platforms", ".platform-card", 6);
       apply3DTilt(".about-stats", ".stat-card", 8);

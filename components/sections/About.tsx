@@ -64,7 +64,7 @@ export default function About() {
           <div className="pt-6 border-t border-[var(--border)]">
             <div className="label mb-6">Tech Stack & Expertise</div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {categories.map((cat, index) => {
+              {categories.map((cat) => {
                 const catSkills = skills.filter((s) => s.category === cat);
                 if (catSkills.length === 0) return null;
                 return (
