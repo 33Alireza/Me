@@ -121,7 +121,7 @@ export default function Projects() {
                   {p.title}
                 </h3>
 
-                <p className="text-[var(--text-muted)] text-sm sm:text-base leading-relaxed mb-6">
+                <p className="text-[var(--text-muted)] text-sm sm:text-base leading-relaxed mb-6 line-clamp-3">
                   {p.description}
                 </p>
 

@@ -27,6 +27,12 @@ export function usePortfolioEffects() {
       attributeFilter: ["data-theme"],
     });
 
+    if (prefersReducedMotion || isTouchOrMobile) {
+      return () => {
+        observerAttr.disconnect();
+      };
+    }
+
     // Tech Node Network Background Canvas
     const canvas = document.getElementById("tech-canvas") as HTMLCanvasElement;
     if (!canvas) return;
@@ -40,6 +46,25 @@ export function usePortfolioEffects() {
       vy: number;
       radius: number;
     }> = [];
+
+    let mouseX = -1000;
+    let mouseY = -1000;
+    let isMouseInside = false;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      mouseX = e.pageX;
+      mouseY = e.pageY;
+      isMouseInside = true;
+    };
+
+    const handleMouseLeave = () => {
+      isMouseInside = false;
+      mouseX = -1000;
+      mouseY = -1000;
+    };
+
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    document.addEventListener("mouseleave", handleMouseLeave);
 
     const resizeCanvas = () => {
       const dpr = window.devicePixelRatio || 1;
@@ -55,16 +80,13 @@ export function usePortfolioEffects() {
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
 
-      ctx.scale(dpr, dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       initParticles(width, height);
     };
 
     const initParticles = (width: number, height: number) => {
       particles = [];
-      const count =
-        prefersReducedMotion || isTouchOrMobile
-          ? 0
-          : Math.floor((width * height) / 45000);
+      const count = Math.floor((width * height) / 45000);
       for (let i = 0; i < count; i++) {
         particles.push({
           x: Math.random() * width,
@@ -76,45 +98,22 @@ export function usePortfolioEffects() {
       }
     };
 
-    let lastMoveTime = 0;
-    const handleMouseMove = () => {
-      const now = performance.now();
-      if (now - lastMoveTime < 30) return;
-      lastMoveTime = now;
-    };
-
-    if (!prefersReducedMotion && !isTouchOrMobile) {
-      window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    }
     window.addEventListener("resize", resizeCanvas);
-
     resizeCanvas();
 
     let animId: number;
-    let isCanvasVisible = true;
-
-    const canvasObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          isCanvasVisible = entry.isIntersecting;
-        });
-      },
-      { threshold: 0 },
-    );
-    canvasObserver.observe(canvas);
 
     const animate = () => {
-      if (!isCanvasVisible || prefersReducedMotion || isTouchOrMobile) {
-        animId = requestAnimationFrame(animate);
-        return;
-      }
-
       const width = window.innerWidth;
       const height = Math.max(
         document.documentElement.scrollHeight,
         document.body.scrollHeight,
         window.innerHeight,
       );
+
+      if (canvas.height !== height * (window.devicePixelRatio || 1)) {
+        resizeCanvas();
+      }
 
       ctx.clearRect(0, 0, width, height);
 
@@ -153,18 +152,36 @@ export function usePortfolioEffects() {
             ctx.stroke();
           }
         }
+
+        if (isMouseInside) {
+          const mdx = p.x - mouseX;
+          const mdy = p.y - mouseY;
+          const mdist = Math.sqrt(mdx * mdx + mdy * mdy);
+
+          if (mdist < 130) {
+            const alpha = 1 - mdist / 130;
+            ctx.strokeStyle =
+              currentTheme === "dark"
+                ? `rgba(0, 210, 255, ${0.3 * alpha})`
+                : `rgba(37, 99, 235, ${0.25 * alpha})`;
+            ctx.lineWidth = 0.9;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(mouseX, mouseY);
+            ctx.stroke();
+          }
+        }
       });
 
       animId = requestAnimationFrame(animate);
     };
-    if (!prefersReducedMotion && !isTouchOrMobile) {
-      animId = requestAnimationFrame(animate);
-    }
+
+    animId = requestAnimationFrame(animate);
 
     // Interactive mouse spotlight following cursor
     let spotAnimId: number;
     const spotlight = document.getElementById("mouse-spotlight");
-    if (spotlight && !prefersReducedMotion && !isTouchOrMobile) {
+    if (spotlight) {
       let targetMouseX = 0,
         targetMouseY = 0;
       let currentX = 0,
@@ -194,55 +211,53 @@ export function usePortfolioEffects() {
     }
 
     // 3D Tilt Effect
-    if (!prefersReducedMotion && !isTouchOrMobile) {
-      function apply3DTilt(
-        containerSelector: string,
-        innerSelector: string,
-        intensity = 12,
-      ) {
-        document.querySelectorAll(containerSelector).forEach((card) => {
-          const htmlCard = card as HTMLElement;
-          const inner = (htmlCard.querySelector(innerSelector) ||
-            htmlCard) as HTMLElement;
+    function apply3DTilt(
+      containerSelector: string,
+      innerSelector: string,
+      intensity = 12,
+    ) {
+      document.querySelectorAll(containerSelector).forEach((card) => {
+        const htmlCard = card as HTMLElement;
+        const inner = (htmlCard.querySelector(innerSelector) ||
+          htmlCard) as HTMLElement;
 
-          const onMouseMove = (e: MouseEvent) => {
-            const rect = htmlCard.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
+        const onMouseMove = (e: MouseEvent) => {
+          const rect = htmlCard.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
 
-            const xc = rect.width / 2;
-            const yc = rect.height / 2;
-            const dx = x - xc;
-            const dy = y - yc;
+          const xc = rect.width / 2;
+          const yc = rect.height / 2;
+          const dx = x - xc;
+          const dy = y - yc;
 
-            const degX = -(dy / yc) * intensity;
-            const degY = (dx / xc) * intensity;
-            inner.style.transform = `rotateX(${degX}deg) rotateY(${degY}deg)`;
-          };
+          const degX = -(dy / yc) * intensity;
+          const degY = (dx / xc) * intensity;
+          inner.style.transform = `rotateX(${degX}deg) rotateY(${degY}deg)`;
+        };
 
-          const onMouseLeave = () => {
-            inner.style.transform = "rotateX(0deg) rotateY(0deg)";
-          };
+        const onMouseLeave = () => {
+          inner.style.transform = "rotateX(0deg) rotateY(0deg)";
+        };
 
-          htmlCard.addEventListener("mousemove", onMouseMove as EventListener, {
-            passive: true,
-          });
-          htmlCard.addEventListener("mouseleave", onMouseLeave);
+        htmlCard.addEventListener("mousemove", onMouseMove as EventListener, {
+          passive: true,
         });
-      }
-
-      apply3DTilt(".projects-grid", ".proj-card", 6);
-      apply3DTilt(".social-platforms", ".platform-card", 6);
-      apply3DTilt(".about-stats", ".stat-card", 8);
-      apply3DTilt(".experience-container", ".exp-card", 6);
+        htmlCard.addEventListener("mouseleave", onMouseLeave);
+      });
     }
+
+    apply3DTilt(".projects-grid", ".proj-card", 6);
+    apply3DTilt(".social-platforms", ".platform-card", 6);
+    apply3DTilt(".about-stats", ".stat-card", 8);
+    apply3DTilt(".experience-container", ".exp-card", 6);
 
     return () => {
       if (animId) cancelAnimationFrame(animId);
       if (spotAnimId) cancelAnimationFrame(spotAnimId);
-      canvasObserver.disconnect();
       observerAttr.disconnect();
       window.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("mouseleave", handleMouseLeave);
       window.removeEventListener("resize", resizeCanvas);
     };
   }, []);

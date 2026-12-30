@@ -66,8 +66,9 @@ body {
 
 .nebula-glow {
   position: fixed;
-  width: 700px;
-  height: 700px;
+  width: min(700px, 90vw);
+  height: min(700px, 90vw);
+  max-width: 100vw;
   background: radial-gradient(
     circle,
     rgba(0, 102, 255, 0.15) 0%,
@@ -84,8 +85,9 @@ body {
 
 .nebula-cyan {
   position: fixed;
-  width: 600px;
-  height: 600px;
+  width: min(600px, 80vw);
+  height: min(600px, 80vw);
+  max-width: 100vw;
   background: radial-gradient(
     circle,
     rgba(0, 210, 255, 0.12) 0%,
@@ -181,7 +183,7 @@ main {
 .section {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 8rem 2rem;
+  padding: 5rem 2rem;
   position: relative;
   scroll-margin-top: 100px;
   content-visibility: auto;
@@ -318,7 +320,7 @@ section#hero {
 .btn-ghost {
   background: transparent;
   color: var(--text);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-hover);
 }
 
 .btn-primary:hover {
@@ -484,7 +486,7 @@ section#hero {
   font-size: 16px;
   color: var(--text-muted);
   margin-bottom: 1.6rem;
-  text-align: justify;
+  text-align: left;
   line-height: 1.7;
 }
 
