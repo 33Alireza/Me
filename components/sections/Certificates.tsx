@@ -3,6 +3,7 @@ import TechBadge from "@/components/ui/TechBadge";
 import { certificates } from "@/data/certificates";
 import { CertificateItem } from "@/types/certificate";
 import Image from "next/image";
+import Reveal from "@/components/ui/Reveal";
 
 interface CertificateCardProps {
   certificate: CertificateItem;
@@ -18,9 +19,10 @@ export function CertificateCard({ certificate, index }: CertificateCardProps) {
   };
 
   return (
-    <div
-      className={`group bg-[var(--card)] border border-[var(--border)] hover:border-[var(--border-hover)] rounded-2xl overflow-hidden backdrop-blur-[10px] transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between p-6 sm:p-8 reveal reveal-delay-${(index % 3) + 1}`}
-    >
+    <Reveal delay={(index % 3) * 80}>
+      <div
+        className="group bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden backdrop-blur-[10px] card-hover h-full flex flex-col justify-between p-6 sm:p-8"
+      >
       <div>
         {/* Certificate Image or Award Icon Placeholder */}
         {certificate.image && certificate.image !== "none" ? (
@@ -89,7 +91,8 @@ export function CertificateCard({ certificate, index }: CertificateCardProps) {
           </a>
         </div>
       )}
-    </div>
+      </div>
+    </Reveal>
   );
 }
 
@@ -102,14 +105,16 @@ export default function Certificates() {
   return (
     <section
       id="certificates"
-      className="section reveal"
+      className="section"
       style={{ position: "relative", zIndex: 11 }}
     >
-      <SectionHeader
-        label="Achievements"
-        title="Certificates &"
-        highlight="Credentials"
-      />
+      <Reveal>
+        <SectionHeader
+          label="Achievements"
+          title="Certificates &"
+          highlight="Credentials"
+        />
+      </Reveal>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
         {sortedCertificates.map((cert: CertificateItem, index: number) => (

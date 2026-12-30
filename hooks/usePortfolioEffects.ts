@@ -161,26 +161,6 @@ export function usePortfolioEffects() {
       animId = requestAnimationFrame(animate);
     }
 
-    // Scroll reveal observer for .reveal elements
-    const revealObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("active");
-          }
-        });
-      },
-      { threshold: 0.1, rootMargin: "0px 0px -40px 0px" },
-    );
-
-    document.querySelectorAll(".reveal").forEach((el) => {
-      if (prefersReducedMotion) {
-        el.classList.add("active");
-      } else {
-        revealObserver.observe(el);
-      }
-    });
-
     // Interactive mouse spotlight following cursor
     let spotAnimId: number;
     const spotlight = document.getElementById("mouse-spotlight");
@@ -262,7 +242,6 @@ export function usePortfolioEffects() {
       if (animId) cancelAnimationFrame(animId);
       if (spotAnimId) cancelAnimationFrame(spotAnimId);
       canvasObserver.disconnect();
-      revealObserver.disconnect();
       observerAttr.disconnect();
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("resize", resizeCanvas);

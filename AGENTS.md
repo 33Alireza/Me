@@ -15,3 +15,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - **Styling & Motion**: Use CSS variables and motion tokens defined in `app/globals.css`. Support `prefers-reduced-motion`.
 - **Strict TypeScript**: No `any`, no `@ts-ignore`, no unused code. Ensure `npm run typecheck` and `npm run lint` pass successfully.
 - **Mobile First**: Fully responsive at 320px, 390px, 768px, 1440px, and 1920px with zero horizontal overflow and 44px+ touch targets.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

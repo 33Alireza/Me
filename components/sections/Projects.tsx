@@ -4,6 +4,7 @@ import ProjectImageGallery from "@/components/ui/ProjectImageGallery";
 import ViewAllButton from "@/components/ui/ViewAllButton";
 import { projects } from "@/data/projects";
 import { socials } from "@/data/socials";
+import Reveal from "@/components/ui/Reveal";
 
 export default function Projects() {
   const githubSocial = socials.find((s) => s.platform === "GitHub");
@@ -26,15 +27,17 @@ export default function Projects() {
   return (
     <section
       id="projects"
-      className="section reveal"
+      className="section"
       style={{ position: "relative", zIndex: 11 }}
     >
-      <SectionHeader
-        label="Projects"
-        title="Featured"
-        highlight="Projects"
-        action={<ViewAllButton href={githubUrl} />}
-      />
+      <Reveal>
+        <SectionHeader
+          label="Projects"
+          title="Featured"
+          highlight="Projects"
+          action={<ViewAllButton href={githubUrl} />}
+        />
+      </Reveal>
 
       {/* Featured Projects Grid (2 columns) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
@@ -42,10 +45,10 @@ export default function Projects() {
           const images = p.images || (p.image ? [p.image] : []);
 
           return (
-            <div
-              key={p.id}
-              className={`group bg-[var(--card)] border border-[var(--border)] hover:border-[var(--border-hover)] rounded-2xl overflow-hidden backdrop-blur-[10px] transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between p-6 sm:p-8 reveal reveal-delay-${(index % 3) + 1}`}
-            >
+            <Reveal key={p.id} delay={(index % 2) * 80}>
+              <div
+                className="group bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden backdrop-blur-[10px] card-hover h-full flex flex-col justify-between p-6 sm:p-8"
+              >
               <div>
                 {/* Image Gallery or Custom Code Preview Window for Portfolio */}
                 {images.length > 0 ? (
@@ -167,7 +170,8 @@ export default function Projects() {
                   </a>
                 )}
               </div>
-            </div>
+              </div>
+            </Reveal>
           );
         })}
       </div>
@@ -177,10 +181,10 @@ export default function Projects() {
         {compactProjects.map((p, index) => {
           const initials = getInitials(p.title);
           return (
-            <div
-              key={p.id}
-              className={`group bg-[var(--card)] border border-[var(--border)] hover:border-[var(--border-hover)] rounded-2xl p-6 backdrop-blur-[10px] transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between reveal reveal-delay-${(index % 3) + 1}`}
-            >
+            <Reveal key={p.id} delay={(index % 3) * 80}>
+              <div
+                className="group bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 backdrop-blur-[10px] card-hover h-full flex flex-col justify-between"
+              >
               <div>
                 <div className="flex items-center justify-between mb-4">
                   <span className="font-['Space_Mono',monospace] text-xs text-[var(--code-blue-light)] tracking-wider">
@@ -219,7 +223,8 @@ export default function Projects() {
                   </a>
                 )}
               </div>
-            </div>
+              </div>
+            </Reveal>
           );
         })}
       </div>
